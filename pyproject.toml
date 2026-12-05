@@ -1,6 +1,6 @@
 [project]
 name = "pydatau"
-version = "1.1.0"
+version = "1.2.0"
 description = "Batch Statistical Data Utilities"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,28 +17,26 @@ keywords = [
   "gams",
   "ampl",
   "matlab",
-  "octave"
+  "octave",
+  "julia",
+  "batch"
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Information Analysis"
 ]
 dependencies = [
-  "papermill",
-  "rpy2",
-  "stata_kernel",
-  "oct2py"
+  "papermill"
 ]
-
-[project.optional-dependencies]
-matlab = ["matlabengineforpython"]
 
 [project.scripts]
 autorun = "datau.__main__:main"
+datau = "datau.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/econcz/pydatau"
