@@ -411,6 +411,9 @@ class TestRobustness(Base):
         self.assertEqual(self.logs("a.jl"), [os.path.basename(b.log)])
 
     def test_decomposed_log_names_are_trimmed(self):
+        from datetime import datetime
+        if datetime.now().strftime("\u011b") != "\u011b":
+            self.skipTest("strftime changes non-ASCII text (Windows, 3.10)")
         self.write("a.jl", "print('X')")
         self.write("a.jl.2020_be\u030ch.log", "old")       # as HFS+ keeps
         self.run_all(date_fmt="%Y_b\u011bh", log_limit=0)
@@ -1594,7 +1597,8 @@ class TestNotebookFake(Base):
         """A real failed write (a file size limit) in a child process."""
         nb  = os.path.join(self.d, "a.ipynb")
         run = os.path.join(self.temps, "run.ipynb")
-        with open(nb, "w") as f:
+        log = os.path.join(self.d, "a.ipynb.log")  # not os.devnull: Linux
+        with open(nb, "w") as f:                   # cannot fsync it
             json.dump({"cells": [], "metadata": {"v": "old"}}, f)
         with open(run, "w") as f:
             json.dump({"cells": [], "metadata": {"v": "x" * 100000}}, f)
@@ -1607,7 +1611,7 @@ class TestNotebookFake(Base):
             "resource.setrlimit(resource.RLIMIT_FSIZE, (50000, "
             "resource.RLIM_INFINITY))\n"
             "print(datau._notebook(%r, %r, 'a.ipynb', "
-            "datau._version(%r), os.devnull))\n" % (root, run, nb, nb))
+            "datau._version(%r), %r))\n" % (root, run, nb, nb, log))
         env = dict(os.environ, TMPDIR=self.temps, TEMP=self.temps,
                    TMP=self.temps)
         out = subprocess.run([sys.executable, "-c", code], text=True,

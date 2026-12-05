@@ -192,6 +192,7 @@ autorun [PATH] [-p PATTERN] [-d DATE_FMT] [-l LOG_LIMIT]
 - datau does not lock a notebook. A save in an editor (Jupyter, VS Code) while the run is being written into the notebook is noticed, and the copy and the run are kept, but that save itself may be lost or cut off; do not save a notebook while datau runs it.
 - If datau is killed, or the computer stops, while it writes a run into a notebook, the notebook may be left damaged (cut off, or part run and part old content); its content before the run is in the copy that the log names (`datau_NAME_before_XXXXXXXX.ipynb` in the temporary folder, which some Linux systems empty at a restart). With `log_limit`, the next run of that file may delete this log: look for the newest such copy in the temporary folder instead. A run or copy that datau cannot remove is named in the log.
 - A notebook counts as changed during the run when its file, size, or modification time changed; a save that keeps the size within the time resolution of the drive (2 seconds on FAT) is not noticed.
+- With Python 3.10 on Windows, `strftime` replaces letters of `date_fmt` that the Windows code page lacks (such as `ě`, which becomes `e`); with `log_limit`, such a `date_fmt` then raises `ValueError`. Use a newer Python (3.13 is tested) or ASCII text in `date_fmt`.
 - `-batch` needs MATLAB R2019a or newer.
 - The files of one call run one after the other, not in parallel.
 
